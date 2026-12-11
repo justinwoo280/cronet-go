@@ -1,4 +1,4 @@
-# Selective upstream synchronization — 2026-11-26
+# Selective upstream synchronization — 2026-12-11
 
 The maintained source is `justinwoo280/cronet-go` with its
 `naiveproxy-REALITY/naiveproxy` submodule, based on Chromium 154.0.8037.49.
@@ -24,6 +24,7 @@ remove the temporary `integrate/selective-upstream-20261126` wrapper branch and
 | `c9c1d9dc`, `e265295f` | Run native TCP/async UDP dial callbacks off the network thread, limit outstanding workers, drain abandoned sockets, and cancel pending Naive handshakes on reset. |
 | `abcdebeb` | Distinguish BSD connected-datagram shutdown from a valid empty datagram. |
 | `73349ff2` | Serialize Windows TCP port-reuse metrics across engine threads. |
+| `653bbe75` | Update the module minimum to Go 1.25 and purego to v0.11.3 while retaining the maintained fork's module graph. |
 
 The native fixes correspond to `be1be963`, `7c64cae2`, `d10b2128` and
 `467414d8`. They are applied to our native fork, preserving its network-handle
