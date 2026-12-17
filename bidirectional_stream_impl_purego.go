@@ -97,8 +97,8 @@ func bsOnSucceededCallback(stream uintptr) uintptr {
 	if cb == nil {
 		return 0
 	}
-	cleanupBidirectionalStream(stream)
 	cb.OnSucceeded(BidirectionalStream{stream})
+	BidirectionalStream{stream}.Destroy()
 	return 0
 }
 
@@ -107,8 +107,8 @@ func bsOnFailedCallback(stream uintptr, netError int32) uintptr {
 	if cb == nil {
 		return 0
 	}
-	cleanupBidirectionalStream(stream)
 	cb.OnFailed(BidirectionalStream{stream}, int(netError))
+	BidirectionalStream{stream}.Destroy()
 	return 0
 }
 
@@ -117,8 +117,8 @@ func bsOnCanceledCallback(stream uintptr) uintptr {
 	if cb == nil {
 		return 0
 	}
-	cleanupBidirectionalStream(stream)
 	cb.OnCanceled(BidirectionalStream{stream})
+	BidirectionalStream{stream}.Destroy()
 	return 0
 }
 

@@ -29,13 +29,9 @@ func (e StreamEngine) CreateStream(callback BidirectionalStreamCallback) Bidirec
 // callbacks may still be invoked after this returns. The stream is marked
 // as destroyed and callbacks will silently return.
 func (s BidirectionalStream) Destroy() bool {
-	bidirectionalStreamAccess.Lock()
-	entry := bidirectionalStreamMap[s.ptr]
-	if entry != nil {
-		entry.destroyed.Store(true)
+	if !markBidirectionalStreamDestroyed(s.ptr) {
+		return true
 	}
-	delete(bidirectionalStreamMap, s.ptr)
-	bidirectionalStreamAccess.Unlock()
 	return cronet.BidirectionalStreamDestroy(s.ptr) == 0
 }
 
