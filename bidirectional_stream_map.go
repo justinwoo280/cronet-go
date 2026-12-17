@@ -29,8 +29,17 @@ func instanceOfBidirectionalStreamCallback(ptr uintptr) BidirectionalStreamCallb
 	return entry.callback
 }
 
-func cleanupBidirectionalStream(ptr uintptr) {
+// markBidirectionalStreamDestroyed removes the callback registration and
+// reports whether this caller owns the native destroy operation. Terminal
+// callbacks may destroy their stream themselves, so native destruction must be
+// idempotent even when the callback and the owner race.
+func markBidirectionalStreamDestroyed(ptr uintptr) bool {
 	bidirectionalStreamAccess.Lock()
+	defer bidirectionalStreamAccess.Unlock()
+	entry := bidirectionalStreamMap[ptr]
+	if entry == nil || entry.destroyed.Swap(true) {
+		return false
+	}
 	delete(bidirectionalStreamMap, ptr)
-	bidirectionalStreamAccess.Unlock()
+	return true
 }

@@ -46,13 +46,9 @@ func (e StreamEngine) CreateStream(callback BidirectionalStreamCallback) Bidirec
 // invoked after this returns. The stream is marked as destroyed and callbacks
 // will silently return.
 func (c BidirectionalStream) Destroy() bool {
-	bidirectionalStreamAccess.Lock()
-	entry := bidirectionalStreamMap[c.ptr]
-	if entry != nil {
-		entry.destroyed.Store(true)
+	if !markBidirectionalStreamDestroyed(c.ptr) {
+		return true
 	}
-	delete(bidirectionalStreamMap, c.ptr)
-	bidirectionalStreamAccess.Unlock()
 	return C.bidirectional_stream_destroy((*C.bidirectional_stream)(unsafe.Pointer(c.ptr))) == 0
 }
 

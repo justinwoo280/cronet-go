@@ -116,8 +116,8 @@ func cronetBidirectionalStreamOnSucceed(stream *C.bidirectional_stream) {
 	if callback == nil {
 		return
 	}
-	cleanupBidirectionalStream(uintptr(unsafe.Pointer(stream)))
 	callback.OnSucceeded(cBidirectionalStreamToGo(stream))
+	cBidirectionalStreamToGo(stream).Destroy()
 }
 
 //export cronetBidirectionalStreamOnFailed
@@ -126,8 +126,8 @@ func cronetBidirectionalStreamOnFailed(stream *C.bidirectional_stream, netError 
 	if callback == nil {
 		return
 	}
-	cleanupBidirectionalStream(uintptr(unsafe.Pointer(stream)))
 	callback.OnFailed(cBidirectionalStreamToGo(stream), int(netError))
+	cBidirectionalStreamToGo(stream).Destroy()
 }
 
 //export cronetBidirectionalStreamOnCanceled
@@ -136,6 +136,6 @@ func cronetBidirectionalStreamOnCanceled(stream *C.bidirectional_stream) {
 	if callback == nil {
 		return
 	}
-	cleanupBidirectionalStream(uintptr(unsafe.Pointer(stream)))
 	callback.OnCanceled(cBidirectionalStreamToGo(stream))
+	cBidirectionalStreamToGo(stream).Destroy()
 }
