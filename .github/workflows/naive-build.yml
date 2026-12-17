@@ -30,6 +30,7 @@ jobs:
   linux:
     if: ${{ !inputs.validation_only }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -138,6 +139,7 @@ jobs:
   darwin:
     if: ${{ !inputs.validation_only }}
     runs-on: macos-15-intel
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -180,25 +182,16 @@ jobs:
         with:
           path: naiveproxy/src/out
           key: naive-build-${{ steps.naive.outputs.commit }}-${{ hashFiles('cmd/build-naive/cmd_build.go', 'cmd/build-naive/cmd.go') }}-${{ matrix.name }}
-      - name: Cache ccache files
-        if: steps.build-cache.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: ~/Library/Caches/ccache
-          key: ccache-darwin-${{ matrix.name }}-${{ steps.chromium.outputs.version }}
-          restore-keys: ccache-darwin-${{ matrix.name }}-
       - name: Install tools
         if: steps.build-cache.outputs.cache-hit != 'true'
-        run: brew install ninja ccache
-      - name: Reset ccache stats
-        if: steps.build-cache.outputs.cache-hit != 'true'
-        run: ccache -z
+        run: |
+          if ! command -v ninja >/dev/null 2>&1; then
+            brew install ninja
+          fi
+          ninja --version
       - name: Build
         if: steps.build-cache.outputs.cache-hit != 'true'
         run: go run ./cmd/build-naive --target=${{ matrix.target }} build
-      - name: Show ccache stats
-        if: steps.build-cache.outputs.cache-hit != 'true'
-        run: ccache -s
       - name: Package
         run: |
           go run ./cmd/build-naive --target=${{ matrix.target }} package --local
@@ -220,6 +213,7 @@ jobs:
   windows:
     if: ${{ !inputs.validation_only }}
     runs-on: windows-2022
+    timeout-minutes: 180
     env:
       SCCACHE_ARM64_VERSION: 0.12.0
     strategy:
@@ -250,7 +244,10 @@ jobs:
       - name: Install tools
         if: steps.build-cache.outputs.cache-hit != 'true'
         run: |
-          choco install ninja -y
+          choco install ninja unzip -y --no-progress
+          if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) {
+            throw 'unzip is required by naiveproxy/src/get-clang.sh'
+          }
       - name: Install sccache
         if: steps.build-cache.outputs.cache-hit != 'true'
         shell: pwsh
@@ -314,6 +311,7 @@ jobs:
   android:
     if: ${{ !inputs.validation_only }}
     runs-on: ubuntu-22.04
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -400,6 +398,7 @@ jobs:
   linux-musl:
     if: ${{ !inputs.validation_only }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:

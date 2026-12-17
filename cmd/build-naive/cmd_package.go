@@ -72,30 +72,20 @@ func packageTargets(targets []Target) {
 			// Windows: only copy DLL (static linking not supported - Chromium uses MSVC, Go CGO only supports MinGW)
 			sourceDLL := filepath.Join(srcRoot, outputDirectory, "cronet.dll")
 			destinationDLL := filepath.Join(targetDirectory, "libcronet.dll")
-			if _, err := os.Stat(sourceDLL); os.IsNotExist(err) {
-				log.Printf("Warning: DLL not found for %s/%s, skipping", t.GOOS, t.ARCH)
-			} else {
-				copyFile(sourceDLL, destinationDLL)
-				log.Printf("Copied DLL for %s/%s", t.GOOS, t.ARCH)
-			}
+			copyRequiredNativeFile(sourceDLL, destinationDLL, formatTargetLog(t))
+			log.Printf("Copied DLL for %s/%s", t.GOOS, t.ARCH)
 		} else {
 			sourceStatic := filepath.Join(srcRoot, outputDirectory, "obj/components/cronet/libcronet_static.a")
 			destinationStatic := filepath.Join(targetDirectory, "libcronet.a")
-			if _, err := os.Stat(sourceStatic); os.IsNotExist(err) {
-				log.Printf("Warning: static library not found for %s, skipping", formatTargetLog(t))
-			} else {
-				copyFile(sourceStatic, destinationStatic)
-				log.Printf("Copied static library for %s", formatTargetLog(t))
-			}
+			copyRequiredNativeFile(sourceStatic, destinationStatic, formatTargetLog(t))
+			log.Printf("Copied static library for %s", formatTargetLog(t))
 
 			// For Linux glibc, also copy shared library (for purego mode)
 			if t.GOOS == "linux" && t.Libc != "musl" {
 				sourceShared := filepath.Join(srcRoot, outputDirectory, "libcronet.so")
 				destinationShared := filepath.Join(targetDirectory, "libcronet.so")
-				if _, err := os.Stat(sourceShared); err == nil {
-					copyFile(sourceShared, destinationShared)
-					log.Printf("Copied shared library for %s", formatTargetLog(t))
-				}
+				copyRequiredNativeFile(sourceShared, destinationShared, formatTargetLog(t))
+				log.Printf("Copied shared library for %s", formatTargetLog(t))
 			}
 		}
 	}
@@ -108,6 +98,17 @@ func packageTargets(targets []Target) {
 	}
 
 	log.Print("Package complete!")
+}
+
+func copyRequiredNativeFile(source, destination, target string) {
+	info, err := os.Stat(source)
+	if err != nil {
+		log.Fatalf("required native library for %s is missing: %s: %v", target, source, err)
+	}
+	if info.Size() == 0 {
+		log.Fatalf("required native library for %s is empty: %s", target, source)
+	}
+	copyFile(source, destination)
 }
 
 func generateCGOConfig() {

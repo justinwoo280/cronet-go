@@ -1,6 +1,6 @@
 module github.com/sagernet/cronet-go/test
 
-go 1.24.0
+go 1.25.0
 
 require (
 	github.com/miekg/dns v1.1.72
@@ -14,7 +14,7 @@ require (
 
 require (
 	github.com/davecgh/go-spew v1.1.1 // indirect
-	github.com/ebitengine/purego v0.10.0 // indirect
+	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/kr/text v0.2.0 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
 	github.com/quic-go/qpack v0.6.0 // indirect
