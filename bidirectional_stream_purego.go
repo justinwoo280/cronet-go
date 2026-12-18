@@ -35,39 +35,47 @@ func (s BidirectionalStream) Destroy() bool {
 	return cronet.BidirectionalStreamDestroy(s.ptr) == 0
 }
 
+// bidirectionalStreamStartBacking keeps the header array, header structs and
+// their C strings in one heap object. PureGo passes their addresses through
+// uintptr values, so the compiler cannot otherwise see that the native call
+// needs stack objects to remain at fixed addresses while reflection and
+// runtime.cgocall are running.
+type bidirectionalStreamStartBacking struct {
+	strings [][]byte
+	headers []bidirectionalStreamHeader
+	array   bidirectionalStreamHeaderArray
+}
+
+//go:noinline
+func newBidirectionalStreamStartBacking(headerLen int) *bidirectionalStreamStartBacking {
+	return &bidirectionalStreamStartBacking{
+		headers: make([]bidirectionalStreamHeader, headerLen),
+	}
+}
+
 // Start starts the stream by sending request to |url| using |method| and |headers|.
 func (c BidirectionalStream) Start(method string, url string, headers map[string]string, priority int, endOfStream bool) bool {
-	var headerArrayPtr uintptr
-	var cStringBacking [][]byte // Keep C string backing slices alive
-
 	headerLen := len(headers)
 	if headerLen > 0 {
-		// Allocate header structs
-		headerStructs := make([]bidirectionalStreamHeader, headerLen)
+		backing := newBidirectionalStreamStartBacking(headerLen)
 		var index int
 		for key, value := range headers {
 			keyPtr, keyBacking := cronet.CString(key)
 			valuePtr, valueBacking := cronet.CString(value)
-			cStringBacking = append(cStringBacking, keyBacking, valueBacking)
-			headerStructs[index].key = keyPtr
-			headerStructs[index].value = valuePtr
+			backing.strings = append(backing.strings, keyBacking, valueBacking)
+			backing.headers[index].key = keyPtr
+			backing.headers[index].value = valuePtr
 			index++
 		}
 
-		headerArray := bidirectionalStreamHeaderArray{
+		backing.array = bidirectionalStreamHeaderArray{
 			count:    uintptr(headerLen),
 			capacity: uintptr(headerLen),
-			headers:  uintptr(unsafe.Pointer(&headerStructs[0])),
+			headers:  uintptr(unsafe.Pointer(&backing.headers[0])),
 		}
-		headerArrayPtr = uintptr(unsafe.Pointer(&headerArray))
-
-		result := cronet.BidirectionalStreamStart(c.ptr, url, int32(priority), method, headerArrayPtr, endOfStream) == 0
-
-		// Keep all backing slices alive until after the call
-		runtime.KeepAlive(cStringBacking)
-		runtime.KeepAlive(headerStructs)
-		runtime.KeepAlive(headerArray)
-
+		result := cronet.BidirectionalStreamStart(c.ptr, url, int32(priority), method,
+			uintptr(unsafe.Pointer(&backing.array)), endOfStream) == 0
+		runtime.KeepAlive(backing)
 		return result
 	}
 
