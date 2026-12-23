@@ -17,21 +17,21 @@ func (b Buffer) Destroy() {
 }
 
 func (b Buffer) SetClientContext(context unsafe.Pointer) {
-	cronet.BufferSetClientContext(b.ptr, uintptr(context))
+	cronet.BufferSetClientContext(b.ptr, context)
 }
 
 func (b Buffer) ClientContext() unsafe.Pointer {
-	return unsafe.Pointer(cronet.BufferGetClientContext(b.ptr))
+	return cronet.BufferGetClientContext(b.ptr)
 }
 
 // InitWithDataAndCallback initializes Buffer with raw buffer |data| allocated by the app.
-// The |callback| is invoked when buffer is destroyed.
+// Keep Go storage pinned until the destruction callback returns.
 func (b Buffer) InitWithDataAndCallback(data []byte, callback BufferCallback) {
 	if len(data) == 0 {
-		cronet.BufferInitWithDataAndCallback(b.ptr, 0, 0, callback.ptr)
+		cronet.BufferInitWithDataAndCallback(b.ptr, nil, 0, callback.ptr)
 		return
 	}
-	cronet.BufferInitWithDataAndCallback(b.ptr, uintptr(unsafe.Pointer(&data[0])), uint64(len(data)), callback.ptr)
+	cronet.BufferInitWithDataAndCallback(b.ptr, unsafe.Pointer(&data[0]), uint64(len(data)), callback.ptr)
 }
 
 // InitWithAlloc initializes Buffer by allocating buffer of |size|.
@@ -47,7 +47,8 @@ func (b Buffer) Size() int64 {
 
 // Data returns raw pointer to |data| owned by this buffer.
 func (b Buffer) Data() unsafe.Pointer {
-	return unsafe.Pointer(cronet.BufferGetData(b.ptr))
+	// Caller-owned data can point into the Go heap, even on the native path.
+	return cronet.BufferGetData(b.ptr)
 }
 
 func (b Buffer) DataSlice() []byte {

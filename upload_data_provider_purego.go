@@ -9,9 +9,9 @@ import (
 )
 
 func (p UploadDataProvider) SetClientContext(context unsafe.Pointer) {
-	cronet.UploadDataProviderSetClientContext(p.ptr, uintptr(context))
+	cronet.UploadDataProviderSetClientContext(p.ptr, context)
 }
 
 func (p UploadDataProvider) ClientContext() unsafe.Pointer {
-	return unsafe.Pointer(cronet.UploadDataProviderGetClientContext(p.ptr))
+	return cronet.UploadDataProviderGetClientContext(p.ptr)
 }

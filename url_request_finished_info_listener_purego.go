@@ -14,9 +14,9 @@ func (l URLRequestFinishedInfoListener) Destroy() {
 }
 
 func (l URLRequestFinishedInfoListener) SetClientContext(context unsafe.Pointer) {
-	cronet.RequestFinishedInfoListenerSetClientContext(l.ptr, uintptr(context))
+	cronet.RequestFinishedInfoListenerSetClientContext(l.ptr, context)
 }
 
 func (l URLRequestFinishedInfoListener) ClientContext() unsafe.Pointer {
-	return unsafe.Pointer(cronet.RequestFinishedInfoListenerGetClientContext(l.ptr))
+	return cronet.RequestFinishedInfoListenerGetClientContext(l.ptr)
 }

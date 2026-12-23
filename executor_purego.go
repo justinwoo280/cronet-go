@@ -9,11 +9,11 @@ import (
 )
 
 func (e Executor) SetClientContext(context unsafe.Pointer) {
-	cronet.ExecutorSetClientContext(e.ptr, uintptr(context))
+	cronet.ExecutorSetClientContext(e.ptr, context)
 }
 
 func (e Executor) ClientContext() unsafe.Pointer {
-	return unsafe.Pointer(cronet.ExecutorGetClientContext(e.ptr))
+	return cronet.ExecutorGetClientContext(e.ptr)
 }
 
 func (e Executor) Execute(runnable Runnable) {

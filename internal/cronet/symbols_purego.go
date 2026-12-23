@@ -6,49 +6,51 @@ import "unsafe"
 
 // Cronet API function pointers loaded at runtime via purego.
 // These are populated by the loader (loader_unix.go or loader_windows.go).
+// Keep native object handles as uintptr. Client contexts, raw buffers and
+// annotations can point to pinned Go storage and must retain pointer types.
 
 var (
 	// Buffer functions
 	cronetBufferCreate                  func() uintptr
 	cronetBufferDestroy                 func(uintptr)
-	cronetBufferSetClientContext        func(uintptr, uintptr)
-	cronetBufferGetClientContext        func(uintptr) uintptr
-	cronetBufferInitWithDataAndCallback func(uintptr, uintptr, uint64, uintptr)
+	cronetBufferSetClientContext        func(uintptr, unsafe.Pointer)
+	cronetBufferGetClientContext        func(uintptr) unsafe.Pointer
+	cronetBufferInitWithDataAndCallback func(uintptr, unsafe.Pointer, uint64, uintptr)
 	cronetBufferInitWithAlloc           func(uintptr, uint64)
 	cronetBufferGetSize                 func(uintptr) uint64
-	cronetBufferGetData                 func(uintptr) uintptr
+	cronetBufferGetData                 func(uintptr) unsafe.Pointer
 
 	// BufferCallback functions
 	cronetBufferCallbackDestroy          func(uintptr)
-	cronetBufferCallbackSetClientContext func(uintptr, uintptr)
-	cronetBufferCallbackGetClientContext func(uintptr) uintptr
+	cronetBufferCallbackSetClientContext func(uintptr, unsafe.Pointer)
+	cronetBufferCallbackGetClientContext func(uintptr) unsafe.Pointer
 	cronetBufferCallbackCreateWith       func(uintptr) uintptr
 
 	// Runnable functions
 	cronetRunnableDestroy          func(uintptr)
-	cronetRunnableSetClientContext func(uintptr, uintptr)
-	cronetRunnableGetClientContext func(uintptr) uintptr
+	cronetRunnableSetClientContext func(uintptr, unsafe.Pointer)
+	cronetRunnableGetClientContext func(uintptr) unsafe.Pointer
 	cronetRunnableRun              func(uintptr)
 	cronetRunnableCreateWith       func(uintptr) uintptr
 
 	// Executor functions
 	cronetExecutorDestroy          func(uintptr)
-	cronetExecutorSetClientContext func(uintptr, uintptr)
-	cronetExecutorGetClientContext func(uintptr) uintptr
+	cronetExecutorSetClientContext func(uintptr, unsafe.Pointer)
+	cronetExecutorGetClientContext func(uintptr) unsafe.Pointer
 	cronetExecutorExecute          func(uintptr, uintptr)
 	cronetExecutorCreateWith       func(uintptr) uintptr
 
 	// Engine functions
 	cronetEngineCreate                        func() uintptr
 	cronetEngineDestroy                       func(uintptr)
-	cronetEngineSetClientContext              func(uintptr, uintptr)
-	cronetEngineGetClientContext              func(uintptr) uintptr
+	cronetEngineSetClientContext              func(uintptr, unsafe.Pointer)
+	cronetEngineGetClientContext              func(uintptr) unsafe.Pointer
 	cronetEngineStartWithParams               func(uintptr, uintptr) int32
 	cronetEngineStartNetLogToFile             func(uintptr, string, bool) bool
 	cronetEngineStopNetLog                    func(uintptr)
 	cronetEngineShutdown                      func(uintptr) int32
-	cronetEngineGetVersionString              func(uintptr) uintptr
-	cronetEngineGetDefaultUserAgent           func(uintptr) uintptr
+	cronetEngineGetVersionString              func(uintptr) *byte
+	cronetEngineGetDefaultUserAgent           func(uintptr) *byte
 	cronetEngineAddRequestFinishedListener    func(uintptr, uintptr, uintptr)
 	cronetEngineRemoveRequestFinishedListener func(uintptr, uintptr)
 	cronetEngineGetStreamEngine               func(uintptr) uintptr
@@ -78,9 +80,9 @@ var (
 	cronetEngineParamsNetworkThreadPrioritySet                            func(uintptr, float64)
 	cronetEngineParamsExperimentalOptionsSet                              func(uintptr, string)
 	cronetEngineParamsEnableCheckResultGet                                func(uintptr) bool
-	cronetEngineParamsUserAgentGet                                        func(uintptr) uintptr
-	cronetEngineParamsAcceptLanguageGet                                   func(uintptr) uintptr
-	cronetEngineParamsStoragePathGet                                      func(uintptr) uintptr
+	cronetEngineParamsUserAgentGet                                        func(uintptr) *byte
+	cronetEngineParamsAcceptLanguageGet                                   func(uintptr) *byte
+	cronetEngineParamsStoragePathGet                                      func(uintptr) *byte
 	cronetEngineParamsEnableQuicGet                                       func(uintptr) bool
 	cronetEngineParamsEnableHttp2Get                                      func(uintptr) bool
 	cronetEngineParamsEnableBrotliGet                                     func(uintptr) bool
@@ -94,13 +96,13 @@ var (
 	cronetEngineParamsPublicKeyPinsClear                                  func(uintptr)
 	cronetEngineParamsEnablePublicKeyPinningBypassForLocalTrustAnchorsGet func(uintptr) bool
 	cronetEngineParamsNetworkThreadPriorityGet                            func(uintptr) float64
-	cronetEngineParamsExperimentalOptionsGet                              func(uintptr) uintptr
+	cronetEngineParamsExperimentalOptionsGet                              func(uintptr) *byte
 
 	// UrlRequest functions
 	cronetUrlRequestCreate           func() uintptr
 	cronetUrlRequestDestroy          func(uintptr)
-	cronetUrlRequestSetClientContext func(uintptr, uintptr)
-	cronetUrlRequestGetClientContext func(uintptr) uintptr
+	cronetUrlRequestSetClientContext func(uintptr, unsafe.Pointer)
+	cronetUrlRequestGetClientContext func(uintptr) unsafe.Pointer
 	cronetUrlRequestInitWithParams   func(uintptr, uintptr, string, uintptr, uintptr, uintptr) int32
 	cronetUrlRequestStart            func(uintptr) int32
 	cronetUrlRequestFollowRedirect   func(uintptr) int32
@@ -119,11 +121,11 @@ var (
 	cronetUrlRequestParamsUploadDataProviderSet         func(uintptr, uintptr)
 	cronetUrlRequestParamsUploadDataProviderExecutorSet func(uintptr, uintptr)
 	cronetUrlRequestParamsAllowDirectExecutorSet        func(uintptr, bool)
-	cronetUrlRequestParamsAnnotationsAdd                func(uintptr, uintptr)
+	cronetUrlRequestParamsAnnotationsAdd                func(uintptr, unsafe.Pointer)
 	cronetUrlRequestParamsRequestFinishedListenerSet    func(uintptr, uintptr)
 	cronetUrlRequestParamsRequestFinishedExecutorSet    func(uintptr, uintptr)
 	cronetUrlRequestParamsIdempotencySet                func(uintptr, int32)
-	cronetUrlRequestParamsHttpMethodGet                 func(uintptr) uintptr
+	cronetUrlRequestParamsHttpMethodGet                 func(uintptr) *byte
 	cronetUrlRequestParamsRequestHeadersSize            func(uintptr) uint32
 	cronetUrlRequestParamsRequestHeadersAt              func(uintptr, uint32) uintptr
 	cronetUrlRequestParamsRequestHeadersClear           func(uintptr)
@@ -133,7 +135,7 @@ var (
 	cronetUrlRequestParamsUploadDataProviderExecutorGet func(uintptr) uintptr
 	cronetUrlRequestParamsAllowDirectExecutorGet        func(uintptr) bool
 	cronetUrlRequestParamsAnnotationsSize               func(uintptr) uint32
-	cronetUrlRequestParamsAnnotationsAt                 func(uintptr, uint32) uintptr
+	cronetUrlRequestParamsAnnotationsAt                 func(uintptr, uint32) unsafe.Pointer
 	cronetUrlRequestParamsAnnotationsClear              func(uintptr)
 	cronetUrlRequestParamsRequestFinishedListenerGet    func(uintptr) uintptr
 	cronetUrlRequestParamsRequestFinishedExecutorGet    func(uintptr) uintptr
@@ -141,26 +143,26 @@ var (
 
 	// UrlRequestCallback functions
 	cronetUrlRequestCallbackDestroy          func(uintptr)
-	cronetUrlRequestCallbackSetClientContext func(uintptr, uintptr)
-	cronetUrlRequestCallbackGetClientContext func(uintptr) uintptr
+	cronetUrlRequestCallbackSetClientContext func(uintptr, unsafe.Pointer)
+	cronetUrlRequestCallbackGetClientContext func(uintptr) unsafe.Pointer
 	cronetUrlRequestCallbackCreateWith       func(uintptr, uintptr, uintptr, uintptr, uintptr, uintptr) uintptr
 
 	// UrlRequestStatusListener functions
 	cronetUrlRequestStatusListenerDestroy          func(uintptr)
-	cronetUrlRequestStatusListenerSetClientContext func(uintptr, uintptr)
-	cronetUrlRequestStatusListenerGetClientContext func(uintptr) uintptr
+	cronetUrlRequestStatusListenerSetClientContext func(uintptr, unsafe.Pointer)
+	cronetUrlRequestStatusListenerGetClientContext func(uintptr) unsafe.Pointer
 	cronetUrlRequestStatusListenerCreateWith       func(uintptr) uintptr
 
 	// UploadDataProvider functions
 	cronetUploadDataProviderDestroy          func(uintptr)
-	cronetUploadDataProviderSetClientContext func(uintptr, uintptr)
-	cronetUploadDataProviderGetClientContext func(uintptr) uintptr
+	cronetUploadDataProviderSetClientContext func(uintptr, unsafe.Pointer)
+	cronetUploadDataProviderGetClientContext func(uintptr) unsafe.Pointer
 	cronetUploadDataProviderCreateWith       func(uintptr, uintptr, uintptr, uintptr) uintptr
 
 	// UploadDataSink functions
 	cronetUploadDataSinkDestroy           func(uintptr)
-	cronetUploadDataSinkSetClientContext  func(uintptr, uintptr)
-	cronetUploadDataSinkGetClientContext  func(uintptr) uintptr
+	cronetUploadDataSinkSetClientContext  func(uintptr, unsafe.Pointer)
+	cronetUploadDataSinkGetClientContext  func(uintptr) unsafe.Pointer
 	cronetUploadDataSinkOnReadSucceeded   func(uintptr, uint64, bool)
 	cronetUploadDataSinkOnReadError       func(uintptr, string)
 	cronetUploadDataSinkOnRewindSucceeded func(uintptr)
@@ -178,30 +180,30 @@ var (
 	cronetUrlResponseInfoNegotiatedProtocolSet func(uintptr, uintptr)
 	cronetUrlResponseInfoProxyServerSet        func(uintptr, uintptr)
 	cronetUrlResponseInfoReceivedByteCountSet  func(uintptr, int64)
-	cronetUrlResponseInfoUrlGet                func(uintptr) uintptr
+	cronetUrlResponseInfoUrlGet                func(uintptr) *byte
 	cronetUrlResponseInfoUrlChainSize          func(uintptr) uint32
-	cronetUrlResponseInfoUrlChainAt            func(uintptr, uint32) uintptr
+	cronetUrlResponseInfoUrlChainAt            func(uintptr, uint32) *byte
 	cronetUrlResponseInfoUrlChainClear         func(uintptr)
 	cronetUrlResponseInfoHttpStatusCodeGet     func(uintptr) int32
-	cronetUrlResponseInfoHttpStatusTextGet     func(uintptr) uintptr
+	cronetUrlResponseInfoHttpStatusTextGet     func(uintptr) *byte
 	cronetUrlResponseInfoAllHeadersListSize    func(uintptr) uint32
 	cronetUrlResponseInfoAllHeadersListAt      func(uintptr, uint32) uintptr
 	cronetUrlResponseInfoAllHeadersListClear   func(uintptr)
 	cronetUrlResponseInfoWasCachedGet          func(uintptr) bool
-	cronetUrlResponseInfoNegotiatedProtocolGet func(uintptr) uintptr
-	cronetUrlResponseInfoProxyServerGet        func(uintptr) uintptr
+	cronetUrlResponseInfoNegotiatedProtocolGet func(uintptr) *byte
+	cronetUrlResponseInfoProxyServerGet        func(uintptr) *byte
 	cronetUrlResponseInfoReceivedByteCountGet  func(uintptr) int64
 
 	// Error functions
 	cronetErrorCreate                   func() uintptr
 	cronetErrorDestroy                  func(uintptr)
 	cronetErrorErrorCodeSet             func(uintptr, int32)
-	cronetErrorMessageSet               func(uintptr, uintptr)
+	cronetErrorMessageSet               func(uintptr, *byte)
 	cronetErrorInternalErrorCodeSet     func(uintptr, int32)
 	cronetErrorImmediatelyRetryableSet  func(uintptr, bool)
 	cronetErrorQuicDetailedErrorCodeSet func(uintptr, int32)
 	cronetErrorErrorCodeGet             func(uintptr) int32
-	cronetErrorMessageGet               func(uintptr) uintptr
+	cronetErrorMessageGet               func(uintptr) *byte
 	cronetErrorInternalErrorCodeGet     func(uintptr) int32
 	cronetErrorImmediatelyRetryableGet  func(uintptr) bool
 	cronetErrorQuicDetailedErrorCodeGet func(uintptr) int32
@@ -211,8 +213,8 @@ var (
 	cronetHttpHeaderDestroy  func(uintptr)
 	cronetHttpHeaderNameSet  func(uintptr, string)
 	cronetHttpHeaderValueSet func(uintptr, string)
-	cronetHttpHeaderNameGet  func(uintptr) uintptr
-	cronetHttpHeaderValueGet func(uintptr) uintptr
+	cronetHttpHeaderNameGet  func(uintptr) *byte
+	cronetHttpHeaderValueGet func(uintptr) *byte
 
 	// QuicHint functions
 	cronetQuicHintCreate           func() uintptr
@@ -220,7 +222,7 @@ var (
 	cronetQuicHintHostSet          func(uintptr, string)
 	cronetQuicHintPortSet          func(uintptr, int32)
 	cronetQuicHintAlternatePortSet func(uintptr, int32)
-	cronetQuicHintHostGet          func(uintptr) uintptr
+	cronetQuicHintHostGet          func(uintptr) *byte
 	cronetQuicHintPortGet          func(uintptr) int32
 	cronetQuicHintAlternatePortGet func(uintptr) int32
 
@@ -231,9 +233,9 @@ var (
 	cronetPublicKeyPinsPinsSha256Add        func(uintptr, string)
 	cronetPublicKeyPinsIncludeSubdomainsSet func(uintptr, bool)
 	cronetPublicKeyPinsExpirationDateSet    func(uintptr, int64)
-	cronetPublicKeyPinsHostGet              func(uintptr) uintptr
+	cronetPublicKeyPinsHostGet              func(uintptr) *byte
 	cronetPublicKeyPinsPinsSha256Size       func(uintptr) uint32
-	cronetPublicKeyPinsPinsSha256At         func(uintptr, uint32) uintptr
+	cronetPublicKeyPinsPinsSha256At         func(uintptr, uint32) *byte
 	cronetPublicKeyPinsPinsSha256Clear      func(uintptr)
 	cronetPublicKeyPinsIncludeSubdomainsGet func(uintptr) bool
 	cronetPublicKeyPinsExpirationDateGet    func(uintptr) int64
@@ -284,18 +286,18 @@ var (
 	cronetRequestFinishedInfoCreate            func() uintptr
 	cronetRequestFinishedInfoDestroy           func(uintptr)
 	cronetRequestFinishedInfoMetricsSet        func(uintptr, uintptr)
-	cronetRequestFinishedInfoAnnotationsAdd    func(uintptr, uintptr)
+	cronetRequestFinishedInfoAnnotationsAdd    func(uintptr, unsafe.Pointer)
 	cronetRequestFinishedInfoFinishedReasonSet func(uintptr, int32)
 	cronetRequestFinishedInfoMetricsGet        func(uintptr) uintptr
 	cronetRequestFinishedInfoAnnotationsSize   func(uintptr) uint32
-	cronetRequestFinishedInfoAnnotationsAt     func(uintptr, uint32) uintptr
+	cronetRequestFinishedInfoAnnotationsAt     func(uintptr, uint32) unsafe.Pointer
 	cronetRequestFinishedInfoAnnotationsClear  func(uintptr)
 	cronetRequestFinishedInfoFinishedReasonGet func(uintptr) int32
 
 	// RequestFinishedInfoListener functions
 	cronetRequestFinishedInfoListenerDestroy          func(uintptr)
-	cronetRequestFinishedInfoListenerSetClientContext func(uintptr, uintptr)
-	cronetRequestFinishedInfoListenerGetClientContext func(uintptr) uintptr
+	cronetRequestFinishedInfoListenerSetClientContext func(uintptr, unsafe.Pointer)
+	cronetRequestFinishedInfoListenerGetClientContext func(uintptr) unsafe.Pointer
 	cronetRequestFinishedInfoListenerCreateWith       func(uintptr) uintptr
 
 	// Custom cert verifier functions
@@ -317,14 +319,14 @@ var (
 
 // GoString converts a C string pointer to a Go string.
 // Maximum string length is 64KB to prevent infinite loops on corrupted strings.
-func GoString(ptr uintptr) string {
-	if ptr == 0 {
+func GoString(ptr *byte) string {
+	if ptr == nil {
 		return ""
 	}
 	const maxLength = 65536 // 64KB max string length
 	var length int
 	for length < maxLength {
-		b := *(*byte)(unsafe.Pointer(ptr + uintptr(length)))
+		b := *(*byte)(unsafe.Add(unsafe.Pointer(ptr), length))
 		if b == 0 {
 			break
 		}
@@ -333,5 +335,5 @@ func GoString(ptr uintptr) string {
 	if length == 0 {
 		return ""
 	}
-	return string(unsafe.Slice((*byte)(unsafe.Pointer(ptr)), length))
+	return string(unsafe.Slice(ptr, length))
 }

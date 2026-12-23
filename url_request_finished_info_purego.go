@@ -25,7 +25,7 @@ func (i RequestFinishedInfo) AnnotationSize() int {
 }
 
 func (i RequestFinishedInfo) AnnotationAt(index int) unsafe.Pointer {
-	return unsafe.Pointer(cronet.RequestFinishedInfoAnnotationsAt(i.ptr, uint32(index)))
+	return cronet.RequestFinishedInfoAnnotationsAt(i.ptr, uint32(index))
 }
 
 func (i RequestFinishedInfo) FinishedReason() URLRequestFinishedInfoFinishedReason {

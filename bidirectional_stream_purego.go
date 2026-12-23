@@ -71,7 +71,7 @@ func (c BidirectionalStream) Start(method string, url string, headers map[string
 		backing.array = bidirectionalStreamHeaderArray{
 			count:    uintptr(headerLen),
 			capacity: uintptr(headerLen),
-			headers:  uintptr(unsafe.Pointer(&backing.headers[0])),
+			headers:  &backing.headers[0],
 		}
 		result := cronet.BidirectionalStreamStart(c.ptr, url, int32(priority), method,
 			uintptr(unsafe.Pointer(&backing.array)), endOfStream) == 0

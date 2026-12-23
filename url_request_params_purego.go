@@ -81,7 +81,7 @@ func (p URLRequestParams) AllocDirectExecutor() bool {
 }
 
 func (p URLRequestParams) AddAnnotation(annotation unsafe.Pointer) {
-	cronet.UrlRequestParamsAnnotationsAdd(p.ptr, uintptr(annotation))
+	cronet.UrlRequestParamsAnnotationsAdd(p.ptr, annotation)
 }
 
 func (p URLRequestParams) AnnotationSize() int {
@@ -89,7 +89,7 @@ func (p URLRequestParams) AnnotationSize() int {
 }
 
 func (p URLRequestParams) AnnotationAt(index int) unsafe.Pointer {
-	return unsafe.Pointer(cronet.UrlRequestParamsAnnotationsAt(p.ptr, uint32(index)))
+	return cronet.UrlRequestParamsAnnotationsAt(p.ptr, uint32(index))
 }
 
 func (p URLRequestParams) ClearAnnotations() {
