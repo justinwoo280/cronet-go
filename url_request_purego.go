@@ -17,11 +17,11 @@ func (r URLRequest) Destroy() {
 }
 
 func (r URLRequest) SetClientContext(context unsafe.Pointer) {
-	cronet.UrlRequestSetClientContext(r.ptr, uintptr(context))
+	cronet.UrlRequestSetClientContext(r.ptr, context)
 }
 
 func (r URLRequest) ClientContext() unsafe.Pointer {
-	return unsafe.Pointer(cronet.UrlRequestGetClientContext(r.ptr))
+	return cronet.UrlRequestGetClientContext(r.ptr)
 }
 
 func (r URLRequest) InitWithParams(engine Engine, url string, params URLRequestParams, callback URLRequestCallback, executor Executor) Result {

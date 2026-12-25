@@ -49,7 +49,7 @@ func instanceOfURLRequestCallback(self uintptr) URLRequestCallbackHandler {
 	return entry.handler
 }
 
-func onRedirectReceivedCallback(self, request, info, newLocationUrl uintptr) uintptr {
+func onRedirectReceivedCallback(self, request, info uintptr, newLocationUrl *byte) uintptr {
 	handler := instanceOfURLRequestCallback(self)
 	if handler == nil {
 		return 0 // Post-destroy callback, silently ignore

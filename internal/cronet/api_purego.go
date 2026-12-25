@@ -12,11 +12,11 @@ import (
 // It returns both the pointer and the backing byte slice.
 // The caller must keep the byte slice alive (via runtime.KeepAlive)
 // until the pointer is no longer needed by C code.
-func CString(s string) (uintptr, []byte) {
+func CString(s string) (*byte, []byte) {
 	b := make([]byte, len(s)+1)
 	copy(b, s)
 	b[len(s)] = 0
-	return uintptr(unsafe.Pointer(&b[0])), b
+	return &b[0], b
 }
 
 // Engine API
@@ -58,11 +58,11 @@ func EngineRemoveRequestFinishedListener(engine, listener uintptr) {
 	cronetEngineRemoveRequestFinishedListener(engine, listener)
 }
 
-func EngineSetClientContext(engine, context uintptr) {
+func EngineSetClientContext(engine uintptr, context unsafe.Pointer) {
 	cronetEngineSetClientContext(engine, context)
 }
 
-func EngineGetClientContext(engine uintptr) uintptr {
+func EngineGetClientContext(engine uintptr) unsafe.Pointer {
 	return cronetEngineGetClientContext(engine)
 }
 
@@ -268,15 +268,15 @@ func BufferDestroy(buffer uintptr) {
 	cronetBufferDestroy(buffer)
 }
 
-func BufferSetClientContext(buffer, context uintptr) {
+func BufferSetClientContext(buffer uintptr, context unsafe.Pointer) {
 	cronetBufferSetClientContext(buffer, context)
 }
 
-func BufferGetClientContext(buffer uintptr) uintptr {
+func BufferGetClientContext(buffer uintptr) unsafe.Pointer {
 	return cronetBufferGetClientContext(buffer)
 }
 
-func BufferInitWithDataAndCallback(buffer, data uintptr, size uint64, callback uintptr) {
+func BufferInitWithDataAndCallback(buffer uintptr, data unsafe.Pointer, size uint64, callback uintptr) {
 	cronetBufferInitWithDataAndCallback(buffer, data, size, callback)
 }
 
@@ -288,7 +288,7 @@ func BufferGetSize(buffer uintptr) uint64 {
 	return cronetBufferGetSize(buffer)
 }
 
-func BufferGetData(buffer uintptr) uintptr {
+func BufferGetData(buffer uintptr) unsafe.Pointer {
 	return cronetBufferGetData(buffer)
 }
 
@@ -298,11 +298,11 @@ func BufferCallbackDestroy(callback uintptr) {
 	cronetBufferCallbackDestroy(callback)
 }
 
-func BufferCallbackSetClientContext(callback, context uintptr) {
+func BufferCallbackSetClientContext(callback uintptr, context unsafe.Pointer) {
 	cronetBufferCallbackSetClientContext(callback, context)
 }
 
-func BufferCallbackGetClientContext(callback uintptr) uintptr {
+func BufferCallbackGetClientContext(callback uintptr) unsafe.Pointer {
 	return cronetBufferCallbackGetClientContext(callback)
 }
 
@@ -317,11 +317,11 @@ func ExecutorDestroy(executor uintptr) {
 	cronetExecutorDestroy(executor)
 }
 
-func ExecutorSetClientContext(executor, context uintptr) {
+func ExecutorSetClientContext(executor uintptr, context unsafe.Pointer) {
 	cronetExecutorSetClientContext(executor, context)
 }
 
-func ExecutorGetClientContext(executor uintptr) uintptr {
+func ExecutorGetClientContext(executor uintptr) unsafe.Pointer {
 	return cronetExecutorGetClientContext(executor)
 }
 
@@ -340,11 +340,11 @@ func RunnableDestroy(runnable uintptr) {
 	cronetRunnableDestroy(runnable)
 }
 
-func RunnableSetClientContext(runnable, context uintptr) {
+func RunnableSetClientContext(runnable uintptr, context unsafe.Pointer) {
 	cronetRunnableSetClientContext(runnable, context)
 }
 
-func RunnableGetClientContext(runnable uintptr) uintptr {
+func RunnableGetClientContext(runnable uintptr) unsafe.Pointer {
 	return cronetRunnableGetClientContext(runnable)
 }
 
@@ -368,11 +368,11 @@ func UrlRequestDestroy(request uintptr) {
 	cronetUrlRequestDestroy(request)
 }
 
-func UrlRequestSetClientContext(request, context uintptr) {
+func UrlRequestSetClientContext(request uintptr, context unsafe.Pointer) {
 	cronetUrlRequestSetClientContext(request, context)
 }
 
-func UrlRequestGetClientContext(request uintptr) uintptr {
+func UrlRequestGetClientContext(request uintptr) unsafe.Pointer {
 	return cronetUrlRequestGetClientContext(request)
 }
 
@@ -443,7 +443,7 @@ func UrlRequestParamsAllowDirectExecutorSet(params uintptr, value bool) {
 	cronetUrlRequestParamsAllowDirectExecutorSet(params, value)
 }
 
-func UrlRequestParamsAnnotationsAdd(params, annotation uintptr) {
+func UrlRequestParamsAnnotationsAdd(params uintptr, annotation unsafe.Pointer) {
 	cronetUrlRequestParamsAnnotationsAdd(params, annotation)
 }
 
@@ -499,7 +499,7 @@ func UrlRequestParamsAnnotationsSize(params uintptr) uint32 {
 	return cronetUrlRequestParamsAnnotationsSize(params)
 }
 
-func UrlRequestParamsAnnotationsAt(params uintptr, index uint32) uintptr {
+func UrlRequestParamsAnnotationsAt(params uintptr, index uint32) unsafe.Pointer {
 	return cronetUrlRequestParamsAnnotationsAt(params, index)
 }
 
@@ -525,11 +525,11 @@ func UrlRequestCallbackDestroy(callback uintptr) {
 	cronetUrlRequestCallbackDestroy(callback)
 }
 
-func UrlRequestCallbackSetClientContext(callback, context uintptr) {
+func UrlRequestCallbackSetClientContext(callback uintptr, context unsafe.Pointer) {
 	cronetUrlRequestCallbackSetClientContext(callback, context)
 }
 
-func UrlRequestCallbackGetClientContext(callback uintptr) uintptr {
+func UrlRequestCallbackGetClientContext(callback uintptr) unsafe.Pointer {
 	return cronetUrlRequestCallbackGetClientContext(callback)
 }
 
@@ -544,11 +544,11 @@ func UrlRequestStatusListenerDestroy(listener uintptr) {
 	cronetUrlRequestStatusListenerDestroy(listener)
 }
 
-func UrlRequestStatusListenerSetClientContext(listener, context uintptr) {
+func UrlRequestStatusListenerSetClientContext(listener uintptr, context unsafe.Pointer) {
 	cronetUrlRequestStatusListenerSetClientContext(listener, context)
 }
 
-func UrlRequestStatusListenerGetClientContext(listener uintptr) uintptr {
+func UrlRequestStatusListenerGetClientContext(listener uintptr) unsafe.Pointer {
 	return cronetUrlRequestStatusListenerGetClientContext(listener)
 }
 
@@ -563,11 +563,11 @@ func UploadDataProviderDestroy(provider uintptr) {
 	cronetUploadDataProviderDestroy(provider)
 }
 
-func UploadDataProviderSetClientContext(provider, context uintptr) {
+func UploadDataProviderSetClientContext(provider uintptr, context unsafe.Pointer) {
 	cronetUploadDataProviderSetClientContext(provider, context)
 }
 
-func UploadDataProviderGetClientContext(provider uintptr) uintptr {
+func UploadDataProviderGetClientContext(provider uintptr) unsafe.Pointer {
 	return cronetUploadDataProviderGetClientContext(provider)
 }
 
@@ -582,11 +582,11 @@ func UploadDataSinkDestroy(sink uintptr) {
 	cronetUploadDataSinkDestroy(sink)
 }
 
-func UploadDataSinkSetClientContext(sink, context uintptr) {
+func UploadDataSinkSetClientContext(sink uintptr, context unsafe.Pointer) {
 	cronetUploadDataSinkSetClientContext(sink, context)
 }
 
-func UploadDataSinkGetClientContext(sink uintptr) uintptr {
+func UploadDataSinkGetClientContext(sink uintptr) unsafe.Pointer {
 	return cronetUploadDataSinkGetClientContext(sink)
 }
 
@@ -1000,7 +1000,7 @@ func RequestFinishedInfoAnnotationsSize(info uintptr) uint32 {
 	return cronetRequestFinishedInfoAnnotationsSize(info)
 }
 
-func RequestFinishedInfoAnnotationsAt(info uintptr, index uint32) uintptr {
+func RequestFinishedInfoAnnotationsAt(info uintptr, index uint32) unsafe.Pointer {
 	return cronetRequestFinishedInfoAnnotationsAt(info, index)
 }
 
@@ -1014,11 +1014,11 @@ func RequestFinishedInfoListenerDestroy(listener uintptr) {
 	cronetRequestFinishedInfoListenerDestroy(listener)
 }
 
-func RequestFinishedInfoListenerSetClientContext(listener, context uintptr) {
+func RequestFinishedInfoListenerSetClientContext(listener uintptr, context unsafe.Pointer) {
 	cronetRequestFinishedInfoListenerSetClientContext(listener, context)
 }
 
-func RequestFinishedInfoListenerGetClientContext(listener uintptr) uintptr {
+func RequestFinishedInfoListenerGetClientContext(listener uintptr) unsafe.Pointer {
 	return cronetRequestFinishedInfoListenerGetClientContext(listener)
 }
 

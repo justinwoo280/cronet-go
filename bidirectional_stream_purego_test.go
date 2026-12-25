@@ -39,17 +39,17 @@ func TestBidirectionalStreamPureGoHeaderABIAndHeapLifetime(t *testing.T) {
 	value1Backing := append([]byte("value-b"), 0)
 	backing.strings = append(backing.strings, key0Backing, value0Backing, key1Backing, value1Backing)
 	backing.headers[0] = bidirectionalStreamHeader{
-		key:   uintptr(unsafe.Pointer(&key0Backing[0])),
-		value: uintptr(unsafe.Pointer(&value0Backing[0])),
+		key:   &key0Backing[0],
+		value: &value0Backing[0],
 	}
 	backing.headers[1] = bidirectionalStreamHeader{
-		key:   uintptr(unsafe.Pointer(&key1Backing[0])),
-		value: uintptr(unsafe.Pointer(&value1Backing[0])),
+		key:   &key1Backing[0],
+		value: &value1Backing[0],
 	}
 	backing.array = bidirectionalStreamHeaderArray{
 		count:    2,
 		capacity: 2,
-		headers:  uintptr(unsafe.Pointer(&backing.headers[0])),
+		headers:  &backing.headers[0],
 	}
 
 	arrayPtr := unsafe.Pointer(&backing.array)
@@ -60,17 +60,21 @@ func TestBidirectionalStreamPureGoHeaderABIAndHeapLifetime(t *testing.T) {
 		if array.count != 2 || array.capacity != 2 {
 			t.Fatalf("header array after GC = %+v", *array)
 		}
-		if array.headers != uintptr(headersPtr) {
+		if unsafe.Pointer(array.headers) != headersPtr {
 			t.Fatalf("header pointer after GC = %#x, want %#x", array.headers, uintptr(headersPtr))
+		}
+		parsed := parseHeaderArray(array)
+		if len(parsed) != 2 || parsed["x-test-a"] != "value-a" || parsed["x-test-b"] != "value-b" {
+			t.Fatalf("headers after GC: %v", parsed)
 		}
 		headers := unsafe.Slice((*bidirectionalStreamHeader)(headersPtr), int(array.count))
 		want := [][2][]byte{{key0Backing, value0Backing}, {key1Backing, value1Backing}}
 		wantStrings := [][2]string{{"x-test-a\x00", "value-a\x00"}, {"x-test-b\x00", "value-b\x00"}}
 		for index, pair := range want {
-			if got := headers[index].key; got != uintptr(unsafe.Pointer(&pair[0][0])) {
+			if got := headers[index].key; got != &pair[0][0] {
 				t.Fatalf("header %d key pointer = %#x, want %#x", index, got, uintptr(unsafe.Pointer(&pair[0][0])))
 			}
-			if got := headers[index].value; got != uintptr(unsafe.Pointer(&pair[1][0])) {
+			if got := headers[index].value; got != &pair[1][0] {
 				t.Fatalf("header %d value pointer = %#x, want %#x", index, got, uintptr(unsafe.Pointer(&pair[1][0])))
 			}
 			if string(pair[0]) != wantStrings[index][0] {

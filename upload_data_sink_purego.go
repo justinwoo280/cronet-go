@@ -13,11 +13,11 @@ func (s UploadDataSink) Destroy() {
 }
 
 func (s UploadDataSink) SetClientContext(context unsafe.Pointer) {
-	cronet.UploadDataSinkSetClientContext(s.ptr, uintptr(context))
+	cronet.UploadDataSinkSetClientContext(s.ptr, context)
 }
 
 func (s UploadDataSink) ClientContext() unsafe.Pointer {
-	return unsafe.Pointer(cronet.UploadDataSinkGetClientContext(s.ptr))
+	return cronet.UploadDataSinkGetClientContext(s.ptr)
 }
 
 func (s UploadDataSink) OnReadSucceeded(bytesRead int64, finalChunk bool) {

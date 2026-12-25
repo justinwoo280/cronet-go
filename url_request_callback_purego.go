@@ -9,9 +9,9 @@ import (
 )
 
 func (c URLRequestCallback) SetClientContext(context unsafe.Pointer) {
-	cronet.UrlRequestCallbackSetClientContext(c.ptr, uintptr(context))
+	cronet.UrlRequestCallbackSetClientContext(c.ptr, context)
 }
 
 func (c URLRequestCallback) ClientContext() unsafe.Pointer {
-	return unsafe.Pointer(cronet.UrlRequestCallbackGetClientContext(c.ptr))
+	return cronet.UrlRequestCallbackGetClientContext(c.ptr)
 }

@@ -22,7 +22,7 @@ var (
 )
 
 func init() {
-	dialerCallback = purego.NewCallback(func(context uintptr, address uintptr, port uint16) int {
+	dialerCallback = purego.NewCallback(func(context uintptr, address *byte, port uint16) int {
 		dialerAccess.RLock()
 		dialer, ok := dialerMap[context]
 		dialerAccess.RUnlock()
@@ -32,7 +32,7 @@ func init() {
 		return dialer(cronet.GoString(address), port)
 	})
 
-	udpDialerCallback = purego.NewCallback(func(context uintptr, address uintptr, port uint16, outLocalAddress uintptr, outLocalPort uintptr, outSocketID uintptr) int {
+	udpDialerCallback = purego.NewCallback(func(context uintptr, address *byte, port uint16, outLocalAddress *byte, outLocalPort *uint16, outSocketID *uint64) int {
 		udpDialerAccess.RLock()
 		dialer, ok := udpDialerMap[context]
 		udpDialerAccess.RUnlock()
@@ -40,19 +40,15 @@ func init() {
 			return -104 // ERR_CONNECTION_FAILED
 		}
 		fd, localAddress, localPort, onClose := dialer(cronet.GoString(address), port)
-		*(*uint64)(unsafe.Pointer(outSocketID)) = registerSocketClose(onClose)
+		*outSocketID = registerSocketClose(onClose)
 
-		// Write output parameters using unsafe
-		if outLocalAddress != 0 && localAddress != "" && len(localAddress) < dialerLocalAddressCapacity {
-			localAddressBytes := []byte(localAddress)
-			for i, b := range localAddressBytes {
-				*(*byte)(unsafe.Add(unsafe.Pointer(outLocalAddress), i)) = b
-			}
-			// Null terminator
-			*(*byte)(unsafe.Add(unsafe.Pointer(outLocalAddress), len(localAddressBytes))) = 0
+		if outLocalAddress != nil && localAddress != "" && len(localAddress) < dialerLocalAddressCapacity {
+			dst := unsafe.Slice(outLocalAddress, len(localAddress)+1)
+			copy(dst, localAddress)
+			dst[len(localAddress)] = 0
 		}
-		if outLocalPort != 0 {
-			*(*uint16)(unsafe.Pointer(outLocalPort)) = localPort
+		if outLocalPort != nil {
+			*outLocalPort = localPort
 		}
 
 		return fd
@@ -193,11 +189,11 @@ func (e Engine) RemoveRequestFinishListener(listener URLRequestFinishedInfoListe
 }
 
 func (e Engine) SetClientContext(context unsafe.Pointer) {
-	cronet.EngineSetClientContext(e.ptr, uintptr(context))
+	cronet.EngineSetClientContext(e.ptr, context)
 }
 
 func (e Engine) ClientContext() unsafe.Pointer {
-	return unsafe.Pointer(cronet.EngineGetClientContext(e.ptr))
+	return cronet.EngineGetClientContext(e.ptr)
 }
 
 // SetTrustedRootCertificates sets custom trusted root certificates for this engine.

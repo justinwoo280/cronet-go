@@ -24,12 +24,12 @@ type bidirectionalStreamCallbackStruct struct {
 type bidirectionalStreamHeaderArray struct {
 	count    uintptr
 	capacity uintptr
-	headers  uintptr
+	headers  *bidirectionalStreamHeader
 }
 
 type bidirectionalStreamHeader struct {
-	key   uintptr // const char*
-	value uintptr // const char*
+	key   *byte // const char*
+	value *byte // const char*
 }
 
 var bsCallbackStructPurego bidirectionalStreamCallbackStruct
@@ -54,7 +54,7 @@ func bsOnStreamReadyCallback(stream uintptr) uintptr {
 	return 0
 }
 
-func bsOnResponseHeadersReceivedCallback(stream, headers, negotiatedProtocol uintptr) uintptr {
+func bsOnResponseHeadersReceivedCallback(stream uintptr, headers *bidirectionalStreamHeaderArray, negotiatedProtocol *byte) uintptr {
 	cb := instanceOfBidirectionalStreamCallback(stream)
 	if cb == nil {
 		return 0
@@ -82,7 +82,7 @@ func bsOnWriteCompletedCallback(stream, data uintptr) uintptr {
 	return 0
 }
 
-func bsOnResponseTrailersReceivedCallback(stream, trailers uintptr) uintptr {
+func bsOnResponseTrailersReceivedCallback(stream uintptr, trailers *bidirectionalStreamHeaderArray) uintptr {
 	cb := instanceOfBidirectionalStreamCallback(stream)
 	if cb == nil {
 		return 0
@@ -122,17 +122,16 @@ func bsOnCanceledCallback(stream uintptr) uintptr {
 	return 0
 }
 
-func parseHeaderArray(ptr uintptr) map[string]string {
-	if ptr == 0 {
+func parseHeaderArray(arr *bidirectionalStreamHeaderArray) map[string]string {
+	if arr == nil {
 		return nil
 	}
-	arr := (*bidirectionalStreamHeaderArray)(unsafe.Pointer(ptr))
 	count := int(arr.count)
 	if count == 0 {
 		return nil
 	}
 	result := make(map[string]string, count)
-	headers := unsafe.Slice((*bidirectionalStreamHeader)(unsafe.Pointer(arr.headers)), count)
+	headers := unsafe.Slice(arr.headers, count)
 	for _, h := range headers {
 		key := cronet.GoString(h.key)
 		if key == "" {

@@ -14,9 +14,9 @@ func (c BufferCallback) Destroy() {
 }
 
 func (c BufferCallback) SetClientContext(context unsafe.Pointer) {
-	cronet.BufferCallbackSetClientContext(c.ptr, uintptr(context))
+	cronet.BufferCallbackSetClientContext(c.ptr, context)
 }
 
 func (c BufferCallback) ClientContext() unsafe.Pointer {
-	return unsafe.Pointer(cronet.BufferCallbackGetClientContext(c.ptr))
+	return cronet.BufferCallbackGetClientContext(c.ptr)
 }
